@@ -1,4 +1,4 @@
-import { Role } from "../../common/enums/role.enum.js"
+import { Role } from "../../generated/prisma/enums.js"
 
 export interface JwtPayload{
     sub : string

@@ -2,13 +2,18 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import * as argon2 from 'argon2';
+import { JwtService } from '@nestjs/jwt';
+import { JwtPayload } from './interfaces/jwt-payload.interface.js';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly jwtService: JwtService,
+  ) {}
 
   async login(loginDto: LoginDto) {
-    const { email, password }= loginDto;
+    const { email, password } = loginDto;
 
     const user = await this.usersService.findByEmail(email);
 
@@ -25,11 +30,22 @@ export class AuthService {
       throw new UnauthorizedException('Email ou password incorect');
     }
 
-    return {
-      id: user.id,
-      nom: user.nom,
+    const payload : JwtPayload = {
+      sub: user.id,
       email: user.email,
-      role: user.role,
+      role : user.role,
+    };
+
+    const accessToken = await this.jwtService.signAsync(payload);
+
+    return {
+      accessToken,
+      user: {
+        id: user.id,
+        nom: user.nom,
+        email: user.email,
+        role: user.role,
+      },
     };
   }
 }

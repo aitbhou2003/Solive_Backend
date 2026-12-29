@@ -1,5 +1,1 @@
-export enum Role {
-    ADMIN = 'ADMIN',
-    CONDUCTEUR = 'CONDUCTEUR',
-    CHEF_CHANTIER = 'CHEF_CHANTIER'
-}
+export {Role} from '../../generated/prisma/enums.js'
